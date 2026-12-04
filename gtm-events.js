@@ -5,6 +5,8 @@
 (function () {
   'use strict';
 
+  if (window.CILU_ANALYTICS_INITIALIZED) return;
+  window.CILU_ANALYTICS_INITIALIZED = true;
   window.dataLayer = window.dataLayer || [];
 
   var file = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
@@ -29,6 +31,8 @@
   function track(eventName, attributes) {
     var details = {
       event: eventName,
+      analytics_event: eventName === 'click_map_directions' ? 'click_directions' : eventName,
+      site_brand: 'cilulaw',
       site_section: section
     };
     if (attributes) {
@@ -62,12 +66,12 @@
     try { dest = new URL(href, window.location.href); }
     catch (e) { return; }
     var host = dest.hostname.toLowerCase();
-    if (host === 'line.me' || host === 'lin.ee' || host === 'line.naver.jp') {
+    if (host === 'line.me' || host === 'page.line.me' || host === 'lin.ee' || host === 'line.naver.jp') {
       track('click_line', { contact_method: 'line' });
       return;
     }
     if (host === 'maps.app.goo.gl' || host === 'maps.google.com' ||
-        (host === 'www.google.com' && /^\/maps(?:\/|$)/.test(dest.pathname))) {
+        ((host === 'www.google.com' || host === 'google.com') && /^\/maps(?:\/|$)/.test(dest.pathname))) {
       track('click_map_directions');
       return;
     }
