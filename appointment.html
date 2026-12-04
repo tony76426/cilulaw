@@ -1636,10 +1636,9 @@ let syncFloatingVisibility = () => {};
             async function submitAppointment(payload) {
                 if (__appointmentSubmitting) return;
                 __appointmentSubmitting = true;
-                // 僅追蹤諮詢類別；絕不將姓名、電話、Email、案情或預約日期送入 dataLayer。
-                const trackingCategory = document.getElementById('category')?.value || 'unspecified';
+                // 僅追蹤固定事件及網站品牌；不將諮詢類別、個資、案情或預約日期送入 dataLayer。
                 window.dataLayer = window.dataLayer || [];
-                window.dataLayer.push({ event: 'appointment_submit_attempt', site_section: 'appointment', consultation_category: trackingCategory });
+                window.dataLayer.push({ event: 'appointment_submit_attempt', analytics_event: 'appointment_submit_attempt', site_brand: 'cilulaw', site_section: 'appointment' });
                 // 顯示 Loading 彈窗（體感至少 900ms）
                 showModal('modalLoading');
                 const start = Date.now();
@@ -1663,20 +1662,20 @@ let syncFloatingVisibility = () => {};
 
                     if (response.ok && result && (result.success === true || result.status === "ok")) {
                         // 真正的表單轉換：後端確認受理後才記錄，不將點擊「提交」誤作成功。
-                        window.dataLayer.push({ event: 'generate_lead', site_section: 'appointment', lead_source: 'appointment_form', consultation_category: trackingCategory });
+                        window.dataLayer.push({ event: 'generate_lead', analytics_event: 'generate_lead', site_brand: 'cilulaw', site_section: 'appointment', lead_source: 'appointment_form' });
                         showModal('modalSuccess');
                         const formEl = document.getElementById('appointment-form');
                         if (formEl) formEl.reset();
                         generateCaptcha();
                     } else {
-                        window.dataLayer.push({ event: 'appointment_submit_error', site_section: 'appointment', consultation_category: trackingCategory });
+                        window.dataLayer.push({ event: 'appointment_submit_error', analytics_event: 'appointment_submit_error', site_brand: 'cilulaw', site_section: 'appointment' });
                         const msg = (result && (result.error || result.message)) ? (result.error || result.message) : "未知錯誤";
                         const errEl = document.getElementById("errorMessage");
                         if (errEl) errEl.textContent = "發生錯誤：" + msg;
                         showModal('modalError');
                     }
                 } catch (err) {
-                    window.dataLayer.push({ event: 'appointment_submit_error', site_section: 'appointment', consultation_category: trackingCategory });
+                    window.dataLayer.push({ event: 'appointment_submit_error', analytics_event: 'appointment_submit_error', site_brand: 'cilulaw', site_section: 'appointment' });
                     const elapsed = Date.now() - start;
                     if (elapsed < 900) {
                         await new Promise(r => setTimeout(r, 900 - elapsed));
